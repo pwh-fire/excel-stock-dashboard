@@ -1,0 +1,226 @@
+body {
+    margin: 0;
+    font-family: 'Malgun Gothic', sans-serif;
+    background-color: #f3f2f1;
+}
+
+/* 상단 수식 입력줄 */
+.formula-bar {
+    display: flex;
+    padding: 5px;
+    background-color: #fff;
+    border-bottom: 1px solid #ccc;
+    font-size: 13px;
+}
+.formula-bar .fx {
+    font-style: italic;
+    color: #666;
+    margin-right: 10px;
+    padding-left: 5px;
+}
+.formula-bar input {
+    flex: 1;
+    border: 1px solid #ccc;
+    outline: none;
+    padding: 2px 5px;
+}
+
+/* 3분할 메인 레이아웃 */
+.main-container {
+    display: flex;
+    height: calc(100vh - 35px);
+}
+
+.pane {
+    background-color: #fff;
+    border-right: 2px solid #ccc;
+    padding: 10px;
+    overflow-y: auto;
+    min-width: 0; /* flex 자식이 내용 때문에 넘치는 것 방지 */
+}
+
+/* 기본 비율: 스크린샷 기준 좌측/가운데를 비슷하게 크게, 우측은 좁게. flex-basis(%)는 JS 리사이저가 드래그로 갱신함 */
+.left-pane { flex: 0 0 40%; padding: 0; overflow-x: auto; }
+.center-pane { flex: 0 0 42%; }
+.right-pane { flex: 0 0 18%; border-right: none; overflow-wrap: break-word; }
+
+/* 패널 사이 드래그 핸들 */
+.pane-resizer {
+    flex: 0 0 6px;
+    cursor: col-resize;
+    background-color: #e1dfdd;
+    position: relative;
+}
+.pane-resizer:hover,
+.pane-resizer.resizing {
+    background-color: #107c41;
+}
+.pane-resizer::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    left: -3px; right: -3px; /* 클릭 판정 영역을 살짝 넓힘 */
+}
+
+.center-pane h3, .right-pane h3 {
+    font-size: 14px;
+    border-bottom: 2px solid #107c41;
+    padding-bottom: 5px;
+    margin-top: 0;
+    color: #333;
+}
+
+/* 엑셀 시트 스타일 */
+.excel-sheet {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.excel-sheet th, .excel-sheet td {
+    border: 1px solid #e1dfdd;
+    padding: 5px;
+    text-align: right;
+    white-space: nowrap;
+}
+.excel-sheet th {
+    background-color: #f3f2f1;
+    text-align: center;
+    border-bottom: 2px solid #107c41;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    resize: horizontal;
+    overflow: auto;
+}
+.excel-sheet .corner-cell { background-color: #e1dfdd; width: 30px; }
+.excel-sheet .row-num { background-color: #f3f2f1; text-align: center; color: #666; cursor: pointer; }
+.excel-sheet .cell-a { text-align: left; }
+
+.stock-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: inherit;
+}
+.stock-input:focus { background-color: #e8f2ea; }
+
+/* 엑셀 행 클릭 효과 */
+.excel-sheet tbody tr:hover { background-color: #f9f9f9; cursor: pointer; }
+
+/* 차트 컨테이너 */
+.chart-container {
+    width: 100%;
+    height: 300px;
+}
+
+/* 뉴스 리스트 */
+#news-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+}
+#news-list li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+}
+#news-list a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+    white-space: normal;      /* 줄바꿈 허용 */
+    word-break: keep-all;     /* 한글 단어 단위로 자연스럽게 줄바꿈 */
+    overflow-wrap: break-word;
+    line-height: 1.4;
+}
+#news-list a:hover { text-decoration: underline; color: #107c41; }
+.news-date { color: #999; font-size: 11px; margin-left: 5px; }
+
+.investor-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 5px; }
+.investor-table th { background: #f3f2f1; padding: 5px; }
+.investor-table td { padding: 5px; text-align: center; border-bottom: 1px solid #eee; }
+.pos { color: #d9272e; } /* 매수(빨강) */
+.neg { color: #115dcb; } /* 매도(파랑) */
+/* F열 AI 분석 버튼 */
+.ai-cell { text-align: center !important; }
+.ai-btn {
+    background: linear-gradient(135deg, #107c41, #0c5f31);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ai-btn:hover { background: linear-gradient(135deg, #0c5f31, #094525); }
+.ai-btn:disabled { background: #ccc; cursor: default; }
+.ai-btn-hidden { display: none; }
+
+/* AI 분석 모달 */
+.ai-modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.ai-modal {
+    background: #fff;
+    width: 560px;
+    max-width: 90vw;
+    max-height: 82vh;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+.ai-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #107c41;
+    color: #fff;
+}
+.ai-modal-header h2 { margin: 0; font-size: 16px; }
+.ai-modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ai-modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: #333;
+}
+.ai-section { margin-bottom: 18px; }
+.ai-section h3 {
+    font-size: 13px;
+    color: #107c41;
+    border-bottom: 1px solid #e1dfdd;
+    padding-bottom: 6px;
+    margin: 0 0 8px 0;
+}
+.ai-section ul { margin: 0; padding-left: 18px; }
+.ai-section li { margin-bottom: 6px; line-height: 1.5; }
+.ai-overall-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+.ai-badge-bull { background: #fdeaea; color: #d9272e; }
+.ai-badge-bear { background: #e8f0fd; color: #115dcb; }
+.ai-badge-neutral { background: #f0f0f0; color: #555; }
+.ai-loading, .ai-error { text-align: center; padding: 30px 0; color: #777; }
