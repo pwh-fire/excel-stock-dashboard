@@ -1,3 +1,6 @@
+// 서버 주소 설정 (PythonAnywhere 주소로 변경)
+const BASE_URL = 'https://woowoo.pythonanywhere.com'; 
+
 const TOTAL_ROWS = 25;
 let myChart = null; 
 let autoRefreshTimer = null; 
@@ -114,7 +117,7 @@ async function onStockInput(inputElement) {
     }
 
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/search?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`${BASE_URL}/api/search?q=${encodeURIComponent(query)}`);
         const items = await res.json();
 
         if (!items || items.length === 0) {
@@ -181,7 +184,7 @@ async function fetchStockData(inputElement, isAutoRefresh = false) {
     }
 
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/stock?name=${encodeURIComponent(stockName)}`);
+        const res = await fetch(`${BASE_URL}/api/stock?name=${encodeURIComponent(stockName)}`);
         if (!res.ok) throw new Error();
         const data = await res.json();
         
@@ -229,7 +232,7 @@ async function loadChart(stockName) {
     titleEl.textContent = `${stockName} 차트 불러오는 중...`;
 
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/chart?name=${encodeURIComponent(stockName)}`);
+        const res = await fetch(`${BASE_URL}/api/chart?name=${encodeURIComponent(stockName)}`);
         const data = await res.json();
 
         if (myChart) myChart.destroy();
@@ -256,7 +259,7 @@ async function loadNews(stockName) {
     if(!newsList) return;
     newsList.innerHTML = '<li>뉴스를 불러오는 중...</li>';
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/news?name=${encodeURIComponent(stockName)}`);
+        const res = await fetch(`${BASE_URL}/api/news?name=${encodeURIComponent(stockName)}`);
         const data = await res.json();
         newsList.innerHTML = (data.length === 0) ? '<li>관련 뉴스가 없습니다.</li>' : '';
         data.forEach(news => {
@@ -268,13 +271,11 @@ async function loadNews(stockName) {
 }
 
 function signedNumber(n) {
-    // 네이버 표 방식: 양수엔 +, 음수엔 - 그대로, 색상은 호출부에서 처리
     const sign = n > 0 ? '+' : '';
     return sign + n.toLocaleString();
 }
 
 function riseFallColor(n) {
-    // 국내 증시 관례: 상승/순매수(+) = 빨강, 하락/순매도(-) = 파랑
     return n > 0 ? '#d9272e' : (n < 0 ? '#115dcb' : '#333');
 }
 
@@ -284,7 +285,7 @@ async function loadInvestor(stockName) {
     tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">불러오는 중...</td></tr>';
 
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/investor?name=${encodeURIComponent(stockName)}`);
+        const res = await fetch(`${BASE_URL}/api/investor?name=${encodeURIComponent(stockName)}`);
         const data = await res.json();
 
         if (data.error || !data || data.length === 0) {
@@ -321,6 +322,7 @@ async function loadInvestor(stockName) {
 }
 
 initSheet();
+
 // ===================== AI 분석 (F열) =====================
 
 async function openAiAnalysis(btnEl) {
@@ -341,7 +343,7 @@ async function openAiAnalysis(btnEl) {
     btnEl.textContent = '분석중...';
 
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/analysis?name=${encodeURIComponent(stockName)}`);
+        const res = await fetch(`${BASE_URL}/api/analysis?name=${encodeURIComponent(stockName)}`);
         const data = await res.json();
 
         if (data.error) {
@@ -403,14 +405,14 @@ function initPaneResizers() {
     const leftPane = document.querySelector('.left-pane');
     const centerPane = document.querySelector('.center-pane');
     const rightPane = document.querySelector('.right-pane');
-    const resizerLeft = document.getElementById('resizer-left');   // 좌측 <-> 중앙
-    const resizerRight = document.getElementById('resizer-right'); // 중앙 <-> 우측
+    const resizerLeft = document.getElementById('resizer-left');
+    const resizerRight = document.getElementById('resizer-right');
 
     if (!container || !leftPane || !centerPane || !rightPane || !resizerLeft || !resizerRight) return;
-    if (resizerLeft.dataset.bound === '1') return; // 중복 바인딩 방지 (initSheet 재호출 대비)
+    if (resizerLeft.dataset.bound === '1') return;
     resizerLeft.dataset.bound = '1';
 
-    const MIN_PERCENT = 12; // 각 패널이 최소한 유지해야 할 폭(%)
+    const MIN_PERCENT = 12;
 
     function pxToPercent(px) {
         return (px / container.getBoundingClientRect().width) * 100;
@@ -439,7 +441,6 @@ function initPaneResizers() {
         });
     }
 
-    // 좌측-중앙 리사이저: 가운데 폭은 고정하고, 좌측이 늘어난 만큼 우측을 줄인다.
     startDrag(resizerLeft, (dxPct, start) => {
         let newLeft = start.startLeftPct + dxPct;
         let newRight = start.startRightPct - dxPct;
@@ -449,7 +450,6 @@ function initPaneResizers() {
         rightPane.style.flex = `0 0 ${newRight}%`;
     });
 
-    // 중앙-우측 리사이저: 좌측 폭은 고정하고, 가운데/우측 사이에서만 폭을 주고받는다.
     startDrag(resizerRight, (dxPct, start) => {
         let newCenter = start.startCenterPct + dxPct;
         let newRight = start.startRightPct - dxPct;
