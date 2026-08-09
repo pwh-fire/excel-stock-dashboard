@@ -1,5 +1,5 @@
 // 서버 주소 설정 (PythonAnywhere 주소로 변경)
-const BASE_URL = 'https://woowoo.pythonanywhere.com'; 
+const BASE_URL = 'https://woowoo.pythonanywhere.com/api'; 
 
 const TOTAL_ROWS = 25;
 let myChart = null; 
